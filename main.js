@@ -482,22 +482,54 @@ async function performBookSearch(query) {
   const trimmed = query.trim();
   if (!trimmed) return;
   searchStatus.textContent = `Searching for "${trimmed}"...`;
+
+  let data = null;
   try {
     const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`);
-    const data = await res.json();
-    resultTitle.textContent = data.title || trimmed;
-    resultSummary.textContent = data.summary || 'No summary found.';
-    if (data.image) {
-      resultImg.src = data.image;
-      resultImg.classList.remove('hidden');
-    } else {
-      resultImg.classList.add('hidden');
-    }
-    searchResultBox.classList.remove('hidden');
-    searchStatus.textContent = '';
+    if (res.ok) data = await res.json();
   } catch {
-    searchStatus.textContent = 'Could not reach the search backend.';
+    // Backend not available (e.g., static hosting); fall back to direct Wikipedia CORS API
   }
+
+  if (!data) {
+    try {
+      const opensearchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&limit=1&format=json&origin=*&search=${encodeURIComponent(trimmed)}`;
+      const osRes = await fetch(opensearchUrl);
+      const osData = await osRes.json();
+      const title = osData[1]?.[0];
+      if (title) {
+        const sumRes = await fetch(
+          `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`
+        );
+        const page = await sumRes.json();
+        data = {
+          title: page.title || title,
+          summary: page.extract || 'No summary available.',
+          image: page.thumbnail?.source || null,
+        };
+      } else {
+        data = {
+          title: trimmed,
+          summary: `No instant summary found for "${trimmed}". Try words like Sun, Earth, Saturn, or Stars!`,
+          image: null,
+        };
+      }
+    } catch {
+      searchStatus.textContent = 'Could not reach the search service.';
+      return;
+    }
+  }
+
+  resultTitle.textContent = data.title || trimmed;
+  resultSummary.textContent = data.summary || 'No summary found.';
+  if (data.image) {
+    resultImg.src = data.image;
+    resultImg.classList.remove('hidden');
+  } else {
+    resultImg.classList.add('hidden');
+  }
+  searchResultBox.classList.remove('hidden');
+  searchStatus.textContent = '';
 }
 
 searchForm.addEventListener('submit', (e) => {
