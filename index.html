@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Space Island — Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- Subtle top-left hint -->
+  <div id="hud-hint">
+    <span class="badge">Space Island</span>
+    <span class="hint-text">Drag to look around · Scroll to zoom</span>
+  </div>
+
+  <!-- Book Searcher Overlay (appears when Searcher is activated) -->
+  <div id="book-modal" class="hidden" aria-hidden="true">
+    <div class="book-backdrop"></div>
+    <div class="open-book" role="dialog" aria-label="Searcher Book">
+      <button id="close-book" class="book-close" title="Close Book (Esc)">✕</button>
+      <div class="book-page left-page">
+        <div class="page-header">✨ The Explorer's Book</div>
+        <p class="page-intro">
+          Sitting on the wooden table beside the library shelf, this magical book connects to the universe of knowledge.
+        </p>
+        <div class="quick-topics">
+          <div class="topics-label">Try asking about:</div>
+          <button class="topic-chip" data-query="how do stars form">⭐ How do stars form?</button>
+          <button class="topic-chip" data-query="why is the sky blue">🌌 Why is the sky blue?</button>
+          <button class="topic-chip" data-query="facts about black holes">🕳️ Black holes</button>
+          <button class="topic-chip" data-query="how do astronauts sleep in space">🚀 Astronauts in space</button>
+        </div>
+      </div>
+      <div class="book-spine"></div>
+      <div class="book-page right-page">
+        <div class="page-header">🔍 Google Searcher</div>
+        <p class="page-sub">Type anything you want to learn about:</p>
+        <form id="search-form" class="search-form">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Ask or search anything..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="search-btn">Search in Book</button>
+        </form>
+        <div id="search-result" class="search-result hidden">
+          <img id="result-img" class="result-img hidden" alt="Search result" />
+          <div id="result-title" class="result-title"></div>
+          <p id="result-summary" class="result-summary"></p>
+        </div>
+        <div id="search-status" class="search-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TV Tutorials Modal (appears when TV is activated) -->
+  <div id="tv-modal" class="hidden" aria-hidden="true">
+    <div class="book-backdrop" id="tv-backdrop"></div>
+    <div class="tv-frame" role="dialog" aria-label="Kids Learning TV">
+      <div class="tv-header">
+        <span class="tv-title">📺 Space Island Kids TV</span>
+        <button id="close-tv" class="tv-close" title="Turn Off TV (Esc)">✕</button>
+      </div>
+      <div class="tv-body">
+        <aside class="tv-sidebar">
+          <div class="tv-section-label">Choose Subject</div>
+          <div id="subject-list" class="tv-list"></div>
+          <div class="tv-section-label">Choose Topic</div>
+          <div id="topic-list" class="tv-list"></div>
+        </aside>
+        <main class="tv-screen-wrap">
+          <canvas id="tv-canvas" width="520" height="300"></canvas>
+          <div class="tv-controls">
+            <button id="tv-play-btn" class="tv-ctrl-btn">▶ Play</button>
+            <button id="tv-next-btn" class="tv-ctrl-btn">⏭ Next</button>
+            <button id="tv-done-btn" class="tv-ctrl-btn done-btn">⭐ Mark Learned</button>
+            <span id="tv-progress-badge" class="tv-progress-badge"></span>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Shortcut Bar -->
+  <nav id="bottom-bar" aria-label="Function Shortcuts">
+    <button class="bar-btn" data-fn="library" title="Open Library (Key: 1 or L)">
+      <span class="btn-icon">📚</span>
+      <span class="btn-label">Library</span>
+      <kbd class="btn-key">1</kbd>
+    </button>
+    <button class="bar-btn" data-fn="searcher" title="Open Searcher Book (Key: 2 or S)">
+      <span class="btn-icon">📖</span>
+      <span class="btn-label">Searcher</span>
+      <kbd class="btn-key">2</kbd>
+    </button>
+    <button class="bar-btn" data-fn="tv" title="Open Kids TV Tutorials (Key: 3 or T)">
+      <span class="btn-icon">📺</span>
+      <span class="btn-label">TV</span>
+      <kbd class="btn-key">3</kbd>
+    </button>
+    <button class="bar-btn" data-fn="overview" title="Island Overview (Key: 0 or R)">
+      <span class="btn-icon">🏝️</span>
+      <span class="btn-label">Island</span>
+      <kbd class="btn-key">0</kbd>
+    </button>
+  </nav>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
