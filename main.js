@@ -578,6 +578,8 @@ const DEFAULT_SUBJECTS = [
       { id: 'a_e', title: 'A to E', items: ['A - Apple 🍎', 'B - Ball ⚽', 'C - Cat 🐱', 'D - Dog 🐶', 'E - Elephant 🐘'] },
       { id: 'f_j', title: 'F to J', items: ['F - Fish 🐟', 'G - Grapes 🍇', 'H - Hat 🎩', 'I - Ice Cream 🍦', 'J - Jellyfish 🪼'] },
       { id: 'k_o', title: 'K to O', items: ['K - Kite 🪁', 'L - Lion 🦁', 'M - Moon 🌙', 'N - Nest 🪺', 'O - Owl 🦉'] },
+      { id: 'p_t', title: 'P to T', items: ['P - Penguin 🐧', 'Q - Queen 👑', 'R - Rocket 🚀', 'S - Sun ☀️', 'T - Tiger 🐯'] },
+      { id: 'u_z', title: 'U to Z', items: ['U - Umbrella ☂️', 'V - Violin 🎻', 'W - Whale 🐳', 'X - Xylophone 🎵', 'Y - Yo-yo 🪀', 'Z - Zebra 🦓'] },
     ],
   },
   {
@@ -591,11 +593,13 @@ const DEFAULT_SUBJECTS = [
   },
   {
     id: 'math',
-    title: 'Plus & Minus',
+    title: 'Math (+ - × ÷)',
     icon: '➕',
     topics: [
       { id: 'plus', title: 'Addition (+)', problems: [{ a: 1, b: 2, op: '+' }, { a: 2, b: 3, op: '+' }, { a: 4, b: 1, op: '+' }] },
       { id: 'minus', title: 'Subtraction (-)', problems: [{ a: 4, b: 1, op: '-' }, { a: 5, b: 2, op: '-' }, { a: 3, b: 1, op: '-' }] },
+      { id: 'multiply', title: 'Multiplication (×)', problems: [{ a: 2, b: 3, op: '×' }, { a: 3, b: 2, op: '×' }, { a: 2, b: 4, op: '×' }] },
+      { id: 'divide', title: 'Division (÷)', problems: [{ a: 6, b: 2, op: '÷' }, { a: 8, b: 4, op: '÷' }, { a: 9, b: 3, op: '÷' }] },
     ],
   },
 ];
@@ -749,16 +753,27 @@ function drawTvAnimation(dt) {
   } else if (currentSubject.id === 'math') {
     const prob = currentTopic.problems[slideIndex];
     if (prob) {
-      const ans = prob.op === '+' ? prob.a + prob.b : prob.a - prob.b;
+      let ans = 0;
+      if (prob.op === '+') ans = prob.a + prob.b;
+      else if (prob.op === '-') ans = prob.a - prob.b;
+      else if (prob.op === '×') ans = prob.a * prob.b;
+      else if (prob.op === '÷') ans = prob.a / prob.b;
+
       tvCtx.fillStyle = '#ff9f43';
       tvCtx.font = 'bold 58px Segoe UI, sans-serif';
       tvCtx.fillText(`${prob.a}  ${prob.op}  ${prob.b}  =  ${ans}`, w / 2, 130 + bounce * 0.5);
 
-      tvCtx.font = '28px Segoe UI, sans-serif';
-      const applesA = '🍎'.repeat(prob.a);
-      const applesB = prob.op === '+' ? '🍏'.repeat(prob.b) : ` (take away ${prob.b})`;
+      tvCtx.font = '26px Segoe UI, sans-serif';
       tvCtx.fillStyle = '#ffffff';
-      tvCtx.fillText(`${applesA}  ${prob.op}  ${applesB}`, w / 2, 215);
+      if (prob.op === '+') {
+        tvCtx.fillText(`${'🍎'.repeat(prob.a)}  +  ${'🍏'.repeat(prob.b)}`, w / 2, 215);
+      } else if (prob.op === '-') {
+        tvCtx.fillText(`${'🍎'.repeat(prob.a)}  (take away ${prob.b})`, w / 2, 215);
+      } else if (prob.op === '×') {
+        tvCtx.fillText(`${prob.a} groups of ${'⭐'.repeat(prob.b)}`, w / 2, 215);
+      } else if (prob.op === '÷') {
+        tvCtx.fillText(`${'🍪'.repeat(prob.a)} shared into ${prob.b} = ${ans} each`, w / 2, 215);
+      }
     }
   }
 }
