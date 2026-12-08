@@ -569,18 +569,55 @@ let slideIndex = 0;
 let tvPlaying = true;
 let tvAnimTime = 0;
 
+const DEFAULT_SUBJECTS = [
+  {
+    id: 'abc',
+    title: 'ABCD Letters',
+    icon: '🔤',
+    topics: [
+      { id: 'a_e', title: 'A to E', items: ['A - Apple 🍎', 'B - Ball ⚽', 'C - Cat 🐱', 'D - Dog 🐶', 'E - Elephant 🐘'] },
+      { id: 'f_j', title: 'F to J', items: ['F - Fish 🐟', 'G - Grapes 🍇', 'H - Hat 🎩', 'I - Ice Cream 🍦', 'J - Jellyfish 🪼'] },
+      { id: 'k_o', title: 'K to O', items: ['K - Kite 🪁', 'L - Lion 🦁', 'M - Moon 🌙', 'N - Nest 🪺', 'O - Owl 🦉'] },
+    ],
+  },
+  {
+    id: 'numbers',
+    title: '123 Numbers',
+    icon: '🔢',
+    topics: [
+      { id: 'count_1_5', title: 'Count 1 to 5', items: [1, 2, 3, 4, 5] },
+      { id: 'count_6_10', title: 'Count 6 to 10', items: [6, 7, 8, 9, 10] },
+    ],
+  },
+  {
+    id: 'math',
+    title: 'Plus & Minus',
+    icon: '➕',
+    topics: [
+      { id: 'plus', title: 'Addition (+)', problems: [{ a: 1, b: 2, op: '+' }, { a: 2, b: 3, op: '+' }, { a: 4, b: 1, op: '+' }] },
+      { id: 'minus', title: 'Subtraction (-)', problems: [{ a: 4, b: 1, op: '-' }, { a: 5, b: 2, op: '-' }, { a: 3, b: 1, op: '-' }] },
+    ],
+  },
+];
+
 async function loadTvData() {
   try {
     const [subRes, progRes] = await Promise.all([
       fetch('/api/subjects'),
       fetch('/api/progress'),
     ]);
+    if (!subRes.ok) throw new Error('No backend');
     const subJson = await subRes.json();
     const progJson = await progRes.json();
-    subjectsData = subJson.subjects || [];
+    subjectsData = subJson.subjects || DEFAULT_SUBJECTS;
     completedTopics = progJson.completed || [];
   } catch {
-    subjectsData = [];
+    subjectsData = DEFAULT_SUBJECTS;
+    try {
+      completedTopics = JSON.parse(localStorage.getItem('space_island_progress') || '[]');
+    } catch {
+      completedTopics = [];
+    }
   }
   if (subjectsData.length > 0 && !currentSubject) {
     selectSubject(subjectsData[0]);
